@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>вдвоём / маленькие подарки</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0e1219;
+      --surface-2: #141a24;
+      --border: #202938;
+      --text: #eef2f7;
+      --muted: #8b96a8;
+      --accent: #f472b6;
+      --accent-2: #60a5fa;
+      --ok: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(244, 114, 182, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(96, 165, 250, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 13, 0.75);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 14px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: #36455e;
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .builder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0 0 22px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      margin-top: 16px;
+    }
+
+    label:first-of-type {
+      margin-top: 0;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .counter {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .occasions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .chip.active {
+      background: rgba(244, 114, 182, 0.15);
+      border-color: rgba(244, 114, 182, 0.55);
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ok);
+      min-height: 18px;
+    }
+
+    .bouquet-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .bouquet-canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 12px;
+    }
+
+    pre.bouquet-art {
+      margin: 0;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(6px, 0.95vw, 9px);
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+      white-space: pre;
+      user-select: all;
+      font-weight: 600;
+    }
+
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .recipient-title {
+      font-size: clamp(26px, 4.2vw, 38px);
+      font-weight: 700;
+      margin: 6px 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .message-box {
+      max-width: 560px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #d7dee9;
+      margin: 0 auto 10px;
+      white-space: pre-wrap;
+    }
+
+    .love-footer-note {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f9a8d4;
+      letter-spacing: 0.01em;
+    }
+
+    .occasion-badge {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .viewer-mode main {
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewer-mode .card {
+      width: 100%;
+      padding: 32px 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">вдвоём <span>/ маленькие подарки</span></div>
+    <div class="header-actions">
+      <button id="toggleAnimBtn" type="button">Пауза анимации</button>
+      <button id="editBtn" type="button">Создать свой</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="builderView" class="builder-grid hidden">
+      <div class="card">
+        <div class="kicker">ASCII &amp; UNICODE · ИНТЕРАКТИВНЫЙ БУКЕТИК</div>
+        <h1>Немного кода.<br/>Много нежности.</h1>
+        <p class="sub">
+          Два пожелания, с которых хочется улыбнуться. Имя, пара тёплых слов — и подарок готов.
+        </p>
+
+        <label for="recipientInput">Как зовут человека?</label>
+        <input id="recipientInput" type="text" maxlength="40" placeholder="Например, Вика" value="Вика" />
+
+        <label>Повод</label>
+        <div class="occasions" id="occasionsList"></div>
+
+        <label for="messageInput">Пожелание / записка</label>
+        <textarea id="messageInput" maxlength="300" placeholder="Напиши пару тёплых слов...">Вика я тебя очень сильно люблю ❤️</textarea>
+        <div class="counter"><span id="charCount">34</span> / 300</div>
+
+        <div class="actions">
+          <button id="openGiftBtn" type="button" class="primary">Открыть подарок</button>
+          <button id="copyLinkBtn" type="button">Скопировать ссылку</button>
+        </div>
+        <div class="status-note" id="statusNote"></div>
+      </div>
+
+      <div class="card bouquet-stage">
+        <div class="bouquet-canvas-wrap">
+          <pre id="previewArt" class="bouquet-art" aria-label="Анимированный букет"></pre>
+        </div>
+        <div class="kicker">ЦВЕТЫ, КОТОРЫЕ НЕ ЗАВЯНУТ</div>
+        <div id="previewRecipient" class="recipient-title">Вика</div>
+        <div id="previewOccasion" class="occasion-badge">Просто потому что</div>
+        <p id="previewMessage" class="message-box">Вика я тебя очень сильно люблю ❤️</p>
+        <div class="love-footer-note">Вика я тебя очень сильно люблю ❤️</div>
+      </div>
+    </section>
+
+    <section id="viewerView">
+      <div class="card bouquet-stage">
+        <div class="bouquet-canvas-wrap">
+          <pre id="viewerArt" class="bouquet-art" aria-label="Анимированный букет"></pre>
+        </div>
+        <div class="kicker">ЦВЕТЫ, КОТОРЫЕ НЕ ЗАВЯНУТ</div>
+        <div id="viewerRecipient" class="recipient-title"></div>
+        <div id="viewerOccasion" class="occasion-badge"></div>
+        <p id="viewerMessage" class="message-box"></p>
+        <div class="love-footer-note">Вика я тебя очень сильно люблю ❤️</div>
+        <div class="actions" style="justify-content: center; margin-top: 18px;">
+          <button id="viewerCopyBtn" type="button" class="primary">Скопировать ссылку</button>
+          <button id="viewerCreateBtn" type="button">Сделать свой</button>
+        </div>
+        <div class="status-note" id="viewerStatus"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const OCCASIONS = [
+      "Просто потому что",
+      "С добрым утром",
+      "Повод для тебя",
+      "Обнимаю крепко"
+    ];
+
+    const ROWS = 50;
+    const COLS = 84;
+
+    // Exact 7-flower dense ASCII cluster from image_59838c.png:
+    // 1. Top-left: pink daisy with 8 petals and yellow center
+    // 2. Top-center (highest): white/cream daisy with 9 petals and yellow center
+    // 3. Top-right: vibrant crimson/red flower with full round head and warm center
+    // 4. Mid-left: bright golden-yellow dandelion/daisy with dense petals
+    // 5. Center: full soft-pink rose/peony head with glowing peach center
+    // 6. Mid-right (inner): purple/violet daisy with 9 petals and bright yellow center
+    // 7. Mid-right (outer): bright yellow blossom tucked next to the purple flower
+    const FLOWERS = [
+      { cx: 31, cy: 11, rx: 8.6, ry: 5.0, petalColor: "#f472b6", hiColor: "#f9a8d4", coreColor: "#facc15", coreRx: 2.3, coreRy: 1.4, petals: 9,  lobeDepth: 0.28, phase: 0.0, spinDir: 1,  spinSpeed: 0.26, layer: 2 },
+      { cx: 46, cy: 9,  rx: 8.2, ry: 5.0, petalColor: "#e5e7eb", hiColor: "#ffffff", coreColor: "#facc15", coreRx: 2.2, coreRy: 1.4, petals: 10, lobeDepth: 0.30, phase: 1.2, spinDir: -1, spinSpeed: 0.24, layer: 1 },
+      { cx: 61, cy: 13, rx: 8.2, ry: 5.0, petalColor: "#ef4444", hiColor: "#f87171", coreColor: "#fda4af", coreRx: 1.6, coreRy: 1.0, petals: 12, lobeDepth: 0.14, phase: 2.4, spinDir: 1,  spinSpeed: 0.22, layer: 2 },
+      { cx: 21, cy: 20, rx: 8.8, ry: 4.8, petalColor: "#eab308", hiColor: "#facc15", coreColor: "#ca8a04", coreRx: 2.0, coreRy: 1.2, petals: 12, lobeDepth: 0.20, phase: 3.1, spinDir: -1, spinSpeed: 0.25, layer: 2 },
+      { cx: 42, cy: 19, rx: 8.8, ry: 5.2, petalColor: "#f472b6", hiColor: "#fbcfe8", coreColor: "#fed7aa", coreRx: 1.8, coreRy: 1.1, petals: 14, lobeDepth: 0.12, phase: 4.0, spinDir: 1,  spinSpeed: 0.23, layer: 3 },
+      { cx: 59, cy: 22, rx: 7.4, ry: 4.4, petalColor: "#a855f7", hiColor: "#c084fc", coreColor: "#facc15", coreRx: 2.2, coreRy: 1.3, petals: 9,  lobeDepth: 0.28, phase: 5.1, spinDir: -1, spinSpeed: 0.27, layer: 3 },
+      { cx: 69, cy: 21, rx: 6.4, ry: 3.9, petalColor: "#eab308", hiColor: "#fde047", coreColor: "#ca8a04", coreRx: 1.8, coreRy: 1.1, petals: 10, lobeDepth: 0.22, phase: 0.7, spinDir: 1,  spinSpeed: 0.25, layer: 1 }
+    ];
+
+    const STEMS = [
+      { tx: 31, ty: 15, bx: 43, by: 45 },
+      { tx: 33, ty: 16, bx: 44, by: 45 },
+      { tx: 46, ty: 14, bx: 46, by: 45 },
+      { tx: 47, ty: 14, bx: 47, by: 45 },
+      { tx: 60, ty: 17, bx: 50, by: 45 },
+      { tx: 23, ty: 24, bx: 42, by: 45 },
+      { tx: 42, ty: 24, bx: 45, by: 45 },
+      { tx: 58, ty: 26, bx: 49, by: 45 },
+      { tx: 67, ty: 24, bx: 51, by: 45 }
+    ];
+
+    const DEFAULT_RECIPIENT = "Вика";
+    const DEFAULT_MESSAGE = "Вика я тебя очень сильно люблю ❤️";
+
+    const state = {
+      recipient: DEFAULT_RECIPIENT,
+      occasion: OCCASIONS[0],
+      message: DEFAULT_MESSAGE,
+      paused: false
+    };
+
+    const recipientInput = document.getElementById("recipientInput");
+    const messageInput = document.getElementById("messageInput");
+    const charCount = document.getElementById("charCount");
+    const occasionsList = document.getElementById("occasionsList");
+    const openGiftBtn = document.getElementById("openGiftBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const statusNote = document.getElementById("statusNote");
+    const toggleAnimBtn = document.getElementById("toggleAnimBtn");
+    const editBtn = document.getElementById("editBtn");
+
+    const builderView = document.getElementById("builderView");
+    const viewerView = document.getElementById("viewerView");
+
+    const previewArt = document.getElementById("previewArt");
+    const previewRecipient = document.getElementById("previewRecipient");
+    const previewOccasion = document.getElementById("previewOccasion");
+    const previewMessage = document.getElementById("previewMessage");
+
+    const viewerArt = document.getElementById("viewerArt");
+    const viewerRecipient = document.getElementById("viewerRecipient");
+    const viewerOccasion = document.getElementById("viewerOccasion");
+    const viewerMessage = document.getElementById("viewerMessage");
+    const viewerCopyBtn = document.getElementById("viewerCopyBtn");
+    const viewerCreateBtn = document.getElementById("viewerCreateBtn");
+    const viewerStatus = document.getElementById("viewerStatus");
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderOccasions() {
+      occasionsList.innerHTML = "";
+      OCCASIONS.forEach((occ) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (state.occasion === occ ? " active" : "");
+        btn.textContent = occ;
+        btn.addEventListener("click", () => {
+          state.occasion = occ;
+          renderOccasions();
+          syncTextViews();
+          writeHash(false);
+        });
+        occasionsList.appendChild(btn);
+      });
+    }
+
+    function syncTextViews() {
+      const name = (state.recipient || "").trim() || DEFAULT_RECIPIENT;
+      const msg = (state.message || "").trim() || DEFAULT_MESSAGE;
+      previewRecipient.textContent = name;
+      previewOccasion.textContent = state.occasion;
+      previewMessage.textContent = msg;
+
+      viewerRecipient.textContent = name;
+      viewerOccasion.textContent = state.occasion;
+      viewerMessage.textContent = msg;
+
+      charCount.textContent = String((state.message || "").length);
+    }
+
+    function encodePayload() {
+      const json = JSON.stringify({
+        r: state.recipient.trim(),
+        o: state.occasion,
+        m: state.message.trim()
+      });
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(hashStr) {
+      if (!hashStr || !hashStr.startsWith("#g=")) return null;
+      try {
+        let b64 = hashStr.slice(3).replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        return {
+          recipient: typeof parsed.r === "string" ? parsed.r.slice(0, 40) : "",
+          occasion: OCCASIONS.includes(parsed.o) ? parsed.o : OCCASIONS[0],
+          message: typeof parsed.m === "string" ? parsed.m.slice(0, 300) : ""
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function writeHash(forceViewer) {
+      const encoded = encodePayload();
+      const targetHash = "#g=" + encoded;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, "", targetHash);
+      }
+      if (forceViewer) {
+        setMode("viewer");
+      }
+    }
+
+    function setMode(mode) {
+      const isViewer = mode === "viewer";
+      document.body.classList.toggle("viewer-mode", isViewer);
+      builderView.classList.toggle("hidden", isViewer);
+      viewerView.classList.toggle("hidden", !isViewer);
+      editBtn.classList.toggle("hidden", !isViewer);
+    }
+
+    function buildBouquetHtml(t) {
+      // Smooth top-to-bottom reveal over 2.6 seconds
+      const revealRow = Math.min(ROWS, (t / 2.6) * (ROWS + 3));
+
+      const grid = Array.from({ length: ROWS }, () =>
+        Array.from({ length: COLS }, () => ({ ch: " ", color: null, glow: false }))
+      );
+
+      const sway = Math.sin(t * 0.75) * 0.35;
+      const knotX = 47 + sway * 0.25;
+      const knotY = 43;
+
+      // 1. Dense green foliage cone (V-shaped lush leaf wrap around stems, rows 22..41)
+      for (let y = 22; y <= 41; y++) {
+        if (y > revealRow) continue;
+        const progress = (y - 22) / 19; // 0 at top of foliage, 1 at tie
+        const halfWidth = 27 * (1 - progress * 0.78) + Math.sin(y * 0.9) * 1.1;
+        const centerX = 46 + sway * (1 - progress * 0.6);
+        const leftEdge = Math.round(centerX - halfWidth);
+        const rightEdge = Math.round(centerX + halfWidth);
+
+        for (let x = leftEdge; x <= rightEdge; x++) {
+          if (x < 2 || x >= COLS - 2) continue;
+          const distFromCenter = Math.abs(x - centerX);
+          const normDist = distFromCenter / Math.max(1, halfWidth);
+
+          // Serrated leaf tips along the outer edges
+          const leafSerra = Math.sin(y * 1.65 + (x < centerX ? 0.5 : 2.1));
+          if (normDist > 0.88 + leafSerra * 0.11) continue;
+
+          // Center stem bundle area gets lighter horizontal/vertical weave like image_59838c.png
+          if (distFromCenter <= 8 && y >= 27) {
+            const isStemCol = (x % 3 === 0);
+            const ch = isStemCol ? "|" : "=";
+            const col = isStemCol ? "#86efac" : "#bbf7d0";
+            grid[y][x] = { ch, color: col, glow: false };
+          } else {
+            // Dense bright lime-green leaf texture
+            const leafChars = ["=", "-", "~", "/", "\\", ":"];
+            const ch = normDist > 0.82 ? "-" : leafChars[(x * 3 + y * 5) % leafChars.length];
+            const col = normDist > 0.75 ? "#a3e635" : ((x + y) % 3 === 0 ? "#84cc16" : "#65a30d");
+            grid[y][x] = { ch, color: col, glow: false };
+          }
+        }
+      }
+
+      // 2. Vertical & diagonal green stems connecting flowers down through foliage to bottom
+      STEMS.forEach((st, idx) => {
+        const sx = st.tx + sway;
+        const sy = st.ty;
+        const ex = st.bx + sway * 0.2;
+        const ey = 47;
+        const steps = ey - sy;
+        for (let s = 0; s <= steps; s++) {
+          const p = s / Math.max(1, steps);
+          const y = Math.round(sy + s);
+          if (y > revealRow) continue;
+          const x = Math.round(sx + (ex - sx) * p);
+          if (x >= 2 && x < COLS - 2 && y >= 1 && y < ROWS) {
+            const slope = ex - sx;
+            const ch = Math.abs(slope) < 3 ? "|" : (slope > 0 ? "\\" : "/");
+            const col = y > 41 ? "#4ade80" : (idx % 2 === 0 ? "#22c55e" : "#86efac");
+            grid[y][x] = { ch, color: col, glow: false };
+          }
+        }
+      });
+
+      // 3. Wide pink ribbon bow tied around the bottom stems (rows 41..47)
+      const bx0 = Math.round(knotX);
+      const by0 = knotY;
+      // Left & right ribbon loops
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -12; dx <= 12; dx++) {
+          const y = by0 + dy;
+          const x = bx0 + dx;
+          if (x < 2 || x >= COLS - 2 || y < 1 || y >= ROWS || y > revealRow) continue;
+          const adx = Math.abs(dx);
+          if (adx <= 2) {
+            grid[y][x] = { ch: dy === 0 ? "#" : "=", color: "#f472b6", glow: true };
+          } else if (adx <= 12 - Math.abs(dy)) {
+            const ch = dy === 0 ? "=" : "-";
+            grid[y][x] = { ch, color: dy === 0 ? "#f9a8d4" : "#f472b6", glow: false };
+          }
+        }
+      }
+      // Hanging ribbon tails below knot
+      for (let dy = 2; dy <= 4; dy++) {
+        const y = by0 + dy;
+        if (y >= ROWS || y > revealRow) continue;
+        const leftTailX = bx0 - dy;
+        const rightTailX = bx0 + dy + 1;
+        if (leftTailX >= 2) {
+          grid[y][leftTailX] = { ch: "/", color: "#f472b6", glow: false };
+          grid[y][leftTailX + 1] = { ch: "/", color: "#f9a8d4", glow: false };
+        }
+        if (rightTailX < COLS - 2) {
+          grid[y][rightTailX] = { ch: "\\", color: "#f472b6", glow: false };
+          grid[y][rightTailX + 1] = { ch: "\\", color: "#f9a8d4", glow: false };
+        }
+      }
+
+      // 4. Dense, lush 7-flower heads sorted by layer, rotating slowly 360° around their own center
+      const sortedFlowers = [...FLOWERS].sort((a, b) => a.layer - b.layer);
+      const fillChars = ["#", "@", "%", "&", "*", "=", "+", ":"];
+
+      sortedFlowers.forEach((f, fIdx) => {
+        const cx = f.cx + sway;
+        const cy = f.cy + Math.sin(t * 0.9 + f.phase) * 0.12;
+        const rotAngle = t * f.spinSpeed * f.spinDir + f.phase;
+
+        const minY = Math.max(1, Math.floor(cy - f.ry - 2));
+        const maxY = Math.min(ROWS - 1, Math.ceil(cy + f.ry + 2));
+        const minX = Math.max(1, Math.floor(cx - f.rx - 2));
+        const maxX = Math.min(COLS - 2, Math.ceil(cx + f.rx + 2));
+
+        for (let y = minY; y <= maxY; y++) {
+          if (y > revealRow) continue;
+          for (let x = minX; x <= maxX; x++) {
+            const nx = (x - cx) / f.rx;
+            const ny = (y - cy) / f.ry;
+            const rNorm = Math.sqrt(nx * nx + ny * ny);
+
+            // Rotate coordinates around each flower's own center
+            const worldAngle = Math.atan2(ny, nx);
+            const localAngle = worldAngle - rotAngle;
+
+            // Scalloped petal edge (dense head with scalloped petals around perimeter)
+            const petalWave = Math.cos(localAngle * f.petals);
+            const boundary = (1.0 - f.lobeDepth * 0.5) + (f.lobeDepth * 0.5) * petalWave;
+
+            // Core check
+            const cnx = (x - cx) / f.coreRx;
+            const cny = (y - cy) / f.coreRy;
+            const coreDist = Math.sqrt(cnx * cnx + cny * cny);
+
+            if (coreDist <= 1.0) {
+              const coreCh = coreDist <= 0.55 ? "@" : "*";
+              grid[y][x] = { ch: coreCh, color: f.coreColor, glow: true };
+            } else if (rNorm <= boundary) {
+              // Dense character fill matching the rich pixelated ASCII look in image_59838c.png
+              const edgeDist = boundary - rNorm;
+              let ch;
+              if (edgeDist < 0.14) {
+                ch = petalWave > 0.3 ? ":" : ".";
+              } else if (Math.abs(Math.sin(localAngle * f.petals * 0.5)) < 0.16 && rNorm > 0.42) {
+                // Subtle petal crease lines that rotate with the flower
+                ch = "-";
+              } else {
+                ch = fillChars[(x + y * 2 + fIdx) % 5];
+              }
+              const col = (rNorm > boundary * 0.72 || petalWave > 0.65) ? f.hiColor : f.petalColor;
+              grid[y][x] = { ch, color: col, glow: false };
+            }
+          }
+        }
+      });
+
+      return grid
+        .map((row) => {
+          let out = "";
+          let curColor = null;
+          for (let x = 0; x < row.length; x++) {
+            const cell = row[x];
+            const safeCh = escapeHtml(cell.ch);
+            if (!cell.color) {
+              if (curColor !== null) {
+                out += "</span>";
+                curColor = null;
+              }
+              out += safeCh;
+            } else {
+              const styleKey = cell.color + (cell.glow ? "|g" : "");
+              if (curColor !== styleKey) {
+                if (curColor !== null) out += "</span>";
+                const shadow = cell.glow ? `text-shadow:0 0 6px ${cell.color};` : "";
+                out += `<span style="color:${cell.color};${shadow}">`;
+                curColor = styleKey;
+              }
+              out += safeCh;
+            }
+          }
+          if (curColor !== null) out += "</span>";
+          return out;
+        })
+        .join("\n");
+    }
+
+    let elapsed = 0.0;
+    let lastTs = performance.now();
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (!state.paused) {
+        elapsed += dt;
+      }
+      const html = buildBouquetHtml(elapsed);
+      if (!builderView.classList.contains("hidden")) {
+        previewArt.innerHTML = html;
+      }
+      if (!viewerView.classList.contains("hidden")) {
+        viewerArt.innerHTML = html;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    async function copyCurrentUrl(targetStatusEl) {
+      writeHash(false);
+      const url = window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        targetStatusEl.textContent = "Ссылка скопирована в буфер обмена!";
+      } catch {
+        targetStatusEl.textContent = "Скопируй ссылку из адресной строки браузера.";
+      }
+      setTimeout(() => {
+        targetStatusEl.textContent = "";
+      }, 2500);
+    }
+
+    recipientInput.addEventListener("input", (e) => {
+      state.recipient = e.target.value;
+      syncTextViews();
+      writeHash(false);
+    });
+
+    messageInput.addEventListener("input", (e) => {
+      state.message = e.target.value;
+      syncTextViews();
+      writeHash(false);
+    });
+
+    openGiftBtn.addEventListener("click", () => {
+      writeHash(true);
+    });
+
+    copyLinkBtn.addEventListener("click", () => {
+      copyCurrentUrl(statusNote);
+    });
+
+    viewerCopyBtn.addEventListener("click", () => {
+      copyCurrentUrl(viewerStatus);
+    });
+
+    viewerCreateBtn.addEventListener("click", () => {
+      setMode("builder");
+    });
+
+    editBtn.addEventListener("click", () => {
+      setMode("builder");
+    });
+
+    toggleAnimBtn.addEventListener("click", () => {
+      state.paused = !state.paused;
+      toggleAnimBtn.textContent = state.paused ? "Продолжить анимацию" : "Пауза анимации";
+    });
+
+    window.addEventListener("hashchange", () => {
+      const loaded = decodePayload(window.location.hash);
+      if (loaded) {
+        state.recipient = loaded.recipient || DEFAULT_RECIPIENT;
+        state.occasion = loaded.occasion;
+        state.message = loaded.message || DEFAULT_MESSAGE;
+        recipientInput.value = state.recipient;
+        messageInput.value = state.message;
+        renderOccasions();
+        syncTextViews();
+        setMode("viewer");
+      }
+    });
+
+    const initialFromHash = decodePayload(window.location.hash);
+    if (initialFromHash) {
+      state.recipient = initialFromHash.recipient || DEFAULT_RECIPIENT;
+      state.occasion = initialFromHash.occasion;
+      state.message = initialFromHash.message || DEFAULT_MESSAGE;
+    }
+    recipientInput.value = state.recipient;
+    messageInput.value = state.message;
+    renderOccasions();
+    syncTextViews();
+    writeHash(false);
+    setMode("viewer");
+
+    previewArt.innerHTML = buildBouquetHtml(elapsed);
+    viewerArt.innerHTML = buildBouquetHtml(elapsed);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
